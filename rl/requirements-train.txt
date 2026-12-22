@@ -1,0 +1,6 @@
+# Offline training/evaluation only (not needed by the web application).
+# torch 2.2.2 is the last release with Intel-macOS wheels; on Linux a newer CPU build also works.
+torch==2.2.2
+numpy<2
+stable-baselines3==2.3.2
+gymnasium==0.29.1

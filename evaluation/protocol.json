@@ -1,0 +1,110 @@
+{
+  "protocol_version": 1,
+  "status": "FROZEN 2026-12-22 before the main training run",
+  "environment": {
+    "contract_version": 1,
+    "simulation": "engine/ galaxian.sim.GalaxianSim (Java port of the original rules; frame-exact vs original per tools/fidelity)",
+    "observation": {
+      "version": 1,
+      "dim": 103,
+      "type": "structured game state, not pixels",
+      "definition": "engine/src/main/java/galaxian/sim/Observation.java",
+      "layout": "13 globals; 10 convoy columns x (count, dx, lowest y); 6 nearest out-of-formation enemies x (present, dx, dy, vx, vy); 6 nearest enemy bullets x (present, dx, dy, vx, vy); clipped to [-5, 5]"
+    },
+    "actions": [
+      "NOOP",
+      "LEFT",
+      "RIGHT",
+      "FIRE",
+      "LEFT+FIRE",
+      "RIGHT+FIRE"
+    ],
+    "frame_skip": 4,
+    "decision_rate_hz": 15,
+    "max_frames": 18000,
+    "max_game_seconds": 300,
+    "reward": {
+      "formula": "0.01 * (game score gained) - 2.0 * (lives lost), summed over the 4 frames of each decision",
+      "score_scale": 0.01,
+      "life_penalty": 2.0,
+      "survival_bonus": "none",
+      "note": "Game score is reported separately and is the primary evaluation metric; the shaped reward is for training only."
+    },
+    "termination": "terminated when the last of 3 lives is lost; truncated at max_frames (5 minutes of game time)",
+    "policies_receive": "every policy (random, scripted, PPO, do-nothing reference) receives only the observation vector; the random policy ignores it"
+  },
+  "seeds": {
+    "development": {
+      "range": "0-99999",
+      "use": "unit tests, fidelity harness, scripted-baseline design and debugging"
+    },
+    "training": {
+      "base": 10000000,
+      "rule": "sequential, one new seed per training episode"
+    },
+    "validation": {
+      "start": 500000,
+      "count": 20,
+      "use": "checkpoint selection only"
+    },
+    "held_out_evaluation": {
+      "start": 900000,
+      "count": 200,
+      "use": "final comparison only; never used for training, tuning or selection"
+    }
+  },
+  "training": {
+    "algorithm": "PPO, stable-baselines3 2.3.2 (PyTorch 2.2.2, CPU)",
+    "policy": "MLP actor and critic, 2 x 128 tanh hidden layers each, separate networks",
+    "n_envs": 16,
+    "seed": 1,
+    "budget_timesteps": 30000000,
+    "wall_clock_limit_hours": 3.0,
+    "hyperparameters": {
+      "n_steps": 512,
+      "batch_size": 2048,
+      "n_epochs": 4,
+      "learning_rate": 0.0003,
+      "gamma": 0.99,
+      "gae_lambda": 0.95,
+      "clip_range": 0.2,
+      "ent_coef": 0.01,
+      "vf_coef": 0.5,
+      "max_grad_norm": 0.5,
+      "net_arch": [
+        128,
+        128
+      ]
+    },
+    "adjustment_rule": "One primary configuration. At most one adjustment, justified only by training/validation evidence and recorded here before it is run. Bug fixes in code are not adjustments but are recorded.",
+    "budget_basis": "smoke test 2026-12-22: 5,294 agent steps/s (16 envs, 4 torch threads, i9-8950HK macOS) -> ~95 min for 30M steps; validation ~6 s per checkpoint"
+  },
+  "checkpoint_selection": {
+    "interval_timesteps": 500000,
+    "rule": "highest mean game score over the 20 validation seeds, greedy (argmax) actions; ties: fewer mean lives lost, then earlier checkpoint"
+  },
+  "evaluation": {
+    "policies": [
+      "random",
+      "scripted",
+      "ppo",
+      "noop"
+    ],
+    "ppo_action_mode": "greedy argmax of logits (exported to Java, parity-checked against PyTorch)",
+    "random_policy": "uniform over 6 actions at each decision, seeded from the episode seed",
+    "primary_metric": "game score per episode",
+    "secondary_metrics": [
+      "frames survived (capped at 18000)",
+      "lives lost",
+      "deaths by bullet / by collision",
+      "kills by enemy type",
+      "diving kills",
+      "shots fired",
+      "accuracy",
+      "levels cleared",
+      "idle fraction"
+    ],
+    "statistics": "per-episode results for all 200 seeds; mean with bootstrap 95% CI, median, IQR; paired per-seed differences PPO minus each baseline with bootstrap CI",
+    "replays": "seed + action string per episode; verified by Java re-simulation"
+  }
+}
