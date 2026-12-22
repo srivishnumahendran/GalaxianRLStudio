@@ -1,0 +1,40 @@
+*.class
+target/
+*.iml
+.idea/
+logs/
+.settings/
+.amateras
+/target*
+*.log*
+*.lock
+out/
+**/.classpath
+**/.project
+/bin/
+
+# --- Added for Galaxian RL Studio (original entries above are unchanged) ---
+.DS_Store
+Thumbs.db
+# Local VS Code extension tooling (contains machine-specific paths)
+.github/modernize/
+# Bundled-library extras not needed to build or run the game
+slick2D/javadoc/
+slick2D/testdata/
+slick2D/src/
+slick2D/tools/
+slick2D/scripts/
+slick2D/lib/slick-examples.jar
+slick2D/slick2D.iml
+lwjgl-2.9.3/jar/
+lwjgl-2.9.3/res/
+# Build / Python / runtime outputs
+**/target/
+.venv*/
+__pycache__/
+*.pyc
+runs/
+.mvn/wrapper/maven-wrapper.jar
+node_modules/
+test-results/
+playwright-report/
