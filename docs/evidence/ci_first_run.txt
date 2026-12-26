@@ -1,0 +1,9 @@
+# GitHub Actions, run 51920200383 on commit effd371 (2026-12-26): success
+Tests, fidelity, release checks (ubuntu-24.04, Temurin 21):
+  engine: Tests run: 25, Failures: 0, Errors: 0, Skipped: 0
+  server: Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+  fidelity: SUMMARY runs=36 frames_compared=596903 mismatching_runs=0 original_crashes=0 max_level=6
+  policy-check: 427 vectors, max |logit error| 4.77e-07, argmax mismatches 0 (decisive 0)
+  replay-check heldout_{noop,ppo,random,scripted}.jsonl: 200 match, 0 mismatch each
+Linux container smoke test (docker build incl. tests, read-only non-root run, HTTP probes):
+  browser journeys in Chromium against the container: 17/17 checks passed
