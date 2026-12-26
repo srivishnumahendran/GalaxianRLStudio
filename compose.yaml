@@ -1,0 +1,46 @@
+# Galaxian RL Studio, single container.
+#   cp deploy/example.env .env   # optional: adjust settings
+#   docker compose up -d --build
+# The app is then at http://127.0.0.1:${GRS_HOST_PORT:-8093}/galaxian/
+services:
+  app:
+    image: galaxian-rl-studio:${GRS_IMAGE_TAG:-0.1.0}
+    build:
+      context: .
+      args:
+        GRS_BUILD_COMMIT: ${GRS_BUILD_COMMIT:-}
+    restart: unless-stopped
+    ports:
+      - "${GRS_BIND:-127.0.0.1}:${GRS_HOST_PORT:-8093}:8080"
+    environment:
+      GRS_BASE_PATH: ${GRS_BASE_PATH:-/galaxian}
+      GRS_MAX_SESSIONS: ${GRS_MAX_SESSIONS:-16}
+      GRS_MAX_AGENT_RUNS: ${GRS_MAX_AGENT_RUNS:-4}
+      GRS_MAX_SESSIONS_PER_ADDRESS: ${GRS_MAX_SESSIONS_PER_ADDRESS:-4}
+      GRS_MAX_SESSION_MINUTES: ${GRS_MAX_SESSION_MINUTES:-30}
+      GRS_MAX_SPEED: ${GRS_MAX_SPEED:-8}
+      GRS_TRUST_PROXY: ${GRS_TRUST_PROXY:-false}
+      GRS_ALLOWED_ORIGINS: ${GRS_ALLOWED_ORIGINS:-}
+      # Optional: serve release data (policy.json, results.json, replays.json) from a mounted
+      # directory instead of the copy built into the image; see docs/DEPLOYMENT.md.
+      GRS_DATA_DIR: ${GRS_DATA_DIR:-}
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    mem_limit: ${GRS_MEM_LIMIT:-384m}
+    cpus: ${GRS_CPUS:-1.0}
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080$${GRS_BASE_PATH}/api/health || exit 1"]
+      interval: 30s
+      timeout: 3s
+      start_period: 20s
+      retries: 3

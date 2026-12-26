@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Galaxian RL Studio</title>
+<meta name="description" content="Play the Team 38 Galaxian game in the browser, watch baseline and reinforcement-learning agents play it, and compare their recorded evaluation results.">
+<link rel="icon" href="assets/images/FlagShip0.png">
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="brand">
+    <img src="assets/images/FlagShip0.png" alt="" width="28" height="28">
+    <span>Galaxian RL Studio</span>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" id="tab-play" aria-controls="view-play" aria-selected="true">Play</button>
+    <button role="tab" id="tab-watch" aria-controls="view-watch" aria-selected="false" tabindex="-1">Watch</button>
+    <button role="tab" id="tab-compare" aria-controls="view-compare" aria-selected="false" tabindex="-1">Compare</button>
+    <button role="tab" id="tab-about" aria-controls="view-about" aria-selected="false" tabindex="-1">About</button>
+  </nav>
+  <div class="conn" id="conn" role="status" aria-live="polite"><span class="dot"></span><span id="conn-text">Connecting…</span></div>
+</header>
+
+<main id="main">
+  <!-- Game stage, shared by Play and Watch -->
+  <section class="stage-wrap" id="stage-wrap" aria-label="Game">
+    <div class="mode-banner" id="mode-banner" hidden></div>
+    <div class="stage" id="stage">
+      <canvas id="game" width="800" height="1100" aria-label="Game screen" role="img"></canvas>
+      <div class="overlay" id="overlay">
+        <div class="card" id="overlay-card"></div>
+      </div>
+    </div>
+    <div class="touch" id="touch" aria-hidden="true">
+      <button class="tbtn" data-k="left" aria-label="Move left">◀</button>
+      <button class="tbtn fire" data-k="fire" aria-label="Fire">FIRE</button>
+      <button class="tbtn" data-k="right" aria-label="Move right">▶</button>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <!-- PLAY -->
+    <section id="view-play" role="tabpanel" aria-labelledby="tab-play">
+      <h1>Play</h1>
+      <p class="lede">The original Team 38 game, running in a Java simulation on the server, frame by frame. Your keys are sent to it and it sends back the picture.</p>
+      <div class="hud" aria-label="Game status">
+        <div><span class="k">Score</span><span class="v" id="p-score">0</span></div>
+        <div><span class="k">Lives</span><span class="v" id="p-lives">–</span></div>
+        <div><span class="k">Level</span><span class="v" id="p-level">–</span></div>
+        <div><span class="k">Best (this browser)</span><span class="v" id="p-best">–</span></div>
+      </div>
+      <p class="status" id="p-status" role="status" aria-live="polite">Press Start to begin.</p>
+      <div class="row">
+        <button class="btn primary" id="p-start">Start game</button>
+        <button class="btn" id="p-pause" disabled>Pause</button>
+        <button class="btn" id="p-restart" disabled>Restart</button>
+      </div>
+      <details class="controls-help" open>
+        <summary>Controls</summary>
+        <ul>
+          <li><kbd>←</kbd>/<kbd>A</kbd> and <kbd>→</kbd>/<kbd>D</kbd>: move. <kbd>Space</kbd>: fire (one shot on screen at a time).</li>
+          <li><kbd>P</kbd> or <kbd>Esc</kbd>: pause. <kbd>Enter</kbd>: start or restart. <kbd>M</kbd>: sound.</li>
+          <li>On a touch screen, use the buttons under the game.</li>
+          <li>The game pauses itself after 60 s without input.</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- WATCH -->
+    <section id="view-watch" role="tabpanel" aria-labelledby="tab-watch" hidden>
+      <h1>Watch</h1>
+      <p class="lede">Start a <strong>new episode</strong>, played now by the policy you choose, or open a <strong>saved replay</strong> from the held-out evaluation.</p>
+      <fieldset class="group">
+        <legend>New episode</legend>
+        <label for="w-policy">Policy</label>
+        <select id="w-policy"><option>Loading…</option></select>
+        <p class="hint" id="w-policy-note"></p>
+        <label for="w-seed">Seed <span class="hint">(blank = random, 0–2147483647)</span></label>
+        <input id="w-seed" inputmode="numeric" autocomplete="off" placeholder="random">
+        <p class="field-error" id="w-seed-error" role="alert"></p>
+        <button class="btn primary" id="w-run">Run new episode</button>
+      </fieldset>
+      <fieldset class="group">
+        <legend>Saved replays</legend>
+        <ul class="replays" id="w-replays"><li class="hint">Loading…</li></ul>
+      </fieldset>
+      <div class="group">
+        <div class="row">
+          <button class="btn" id="w-pause" disabled>Pause</button>
+          <button class="btn" id="w-restart" disabled>Restart</button>
+          <button class="btn" id="w-stop" disabled>Stop</button>
+          <label class="inline" for="w-speed">Speed</label>
+          <select id="w-speed">
+            <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+            <option value="4">4×</option><option value="8">8×</option>
+          </select>
+        </div>
+        <label class="check"><input type="checkbox" id="w-insight" checked> Show agent insight (action probabilities and threats)</label>
+      </div>
+      <div class="hud" aria-label="Episode status">
+        <div><span class="k">Policy</span><span class="v" id="w-cur-policy">–</span></div>
+        <div><span class="k">Seed</span><span class="v" id="w-cur-seed">–</span></div>
+        <div><span class="k">Score</span><span class="v" id="w-score">0</span></div>
+        <div><span class="k">Lives</span><span class="v" id="w-lives">–</span></div>
+        <div><span class="k">Game time</span><span class="v" id="w-time">–</span></div>
+        <div><span class="k">Status</span><span class="v" id="w-state">idle</span></div>
+      </div>
+      <p class="status" id="w-status" role="status" aria-live="polite"></p>
+      <div class="insight" id="insight" hidden>
+        <h2>Action probabilities <span class="hint" id="insight-src"></span></h2>
+        <div class="bars" id="bars"></div>
+      </div>
+    </section>
+
+    <!-- COMPARE -->
+    <section id="view-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
+      <h1>Compare</h1>
+      <div id="compare"><p class="hint">Loading results…</p></div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="view-about" role="tabpanel" aria-labelledby="tab-about" hidden>
+      <h1>About</h1>
+      <p>Galaxian RL Studio is built on a Galaxian-style arcade game written in Java (Slick2D) by Team 38 for the G52GRP group project at the University of Nottingham. The game rules were ported to a headless Java simulation. A frame-by-frame comparison against the original source confirms the port matches it.</p>
+      <p>Everything you see here, including your own play, the agents and the replays, runs in that one simulation on the server. The browser only draws pictures and sends key presses.</p>
+      <p><strong>Temporary sessions.</strong> A game lives only as long as its connection. If you reload the page, lose your connection or the server restarts, the game in progress ends. Only the best score kept in your own browser remains. Saved replays and results are fixed release files.</p>
+      <p><strong>Credits.</strong> Original game, artwork and sounds: Team 38 (G52GRP). Engine: Slick2D and LWJGL. The name and gameplay are inspired by Namco's 1979 arcade game Galaxian. This is a non-commercial study project with no affiliation. See the repository's attribution file.</p>
+      <p id="about-version" class="hint"></p>
+    </section>
+  </aside>
+</main>
+<noscript><p class="noscript">Galaxian RL Studio needs JavaScript to draw the game.</p></noscript>
+</body>
+</html>

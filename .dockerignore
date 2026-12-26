@@ -1,0 +1,12 @@
+# Allow-list: only what the image build needs.
+*
+!pom.xml
+!engine/pom.xml
+!engine/src/
+!server/pom.xml
+!server/src/
+!web/
+!resources/
+!release/
+release/*.zip
+release/eval/

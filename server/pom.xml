@@ -12,9 +12,11 @@
   <name>Galaxian RL Studio - web server</name>
 
   <properties>
-    <javalin.version>5.6.3</javalin.version>
-    <jackson.version>2.17.1</jackson.version>
-    <slf4j.version>2.0.13</slf4j.version>
+    <!-- The web server needs Java 17+ (Javalin 7 / Jetty 12). The engine stays on Java 11. -->
+    <maven.compiler.release>17</maven.compiler.release>
+    <javalin.version>7.3.0</javalin.version>
+    <jackson.version>2.20.1</jackson.version>
+    <slf4j.version>2.0.17</slf4j.version>
   </properties>
 
   <dependencies>
@@ -47,6 +49,70 @@
   <build>
     <finalName>galaxian-server</finalName>
     <plugins>
+      <plugin>
+        <!-- Bundle the static UI, the original sprites/sounds and the release data into the jar. -->
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-resources-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>web</id>
+            <phase>process-resources</phase>
+            <goals><goal>copy-resources</goal></goals>
+            <configuration>
+              <outputDirectory>${project.build.outputDirectory}/public</outputDirectory>
+              <resources><resource><directory>${project.basedir}/../web</directory></resource></resources>
+            </configuration>
+          </execution>
+          <execution>
+            <id>original-assets</id>
+            <phase>process-resources</phase>
+            <goals><goal>copy-resources</goal></goals>
+            <configuration>
+              <outputDirectory>${project.build.outputDirectory}/public/assets</outputDirectory>
+              <resources><resource><directory>${project.basedir}/../resources</directory></resource></resources>
+            </configuration>
+          </execution>
+          <execution>
+            <id>release-data</id>
+            <phase>process-resources</phase>
+            <goals><goal>copy-resources</goal></goals>
+            <configuration>
+              <outputDirectory>${project.build.outputDirectory}/data</outputDirectory>
+              <resources>
+                <resource>
+                  <directory>${project.basedir}/../release</directory>
+                  <includes><include>policy.json</include><include>results.json</include><include>replays.json</include></includes>
+                </resource>
+              </resources>
+            </configuration>
+          </execution>
+          <execution>
+            <id>downloads</id>
+            <phase>process-resources</phase>
+            <goals><goal>copy-resources</goal></goals>
+            <configuration>
+              <outputDirectory>${project.build.outputDirectory}/public/downloads</outputDirectory>
+              <resources>
+                <resource>
+                  <directory>${project.basedir}/../release</directory>
+                  <includes><include>results.json</include><include>policy.json</include><include>replays.json</include><include>SHA256SUMS</include><include>MODEL_CARD.md</include></includes>
+                </resource>
+              </resources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <configuration>
+          <archive>
+            <manifest>
+              <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+            </manifest>
+          </archive>
+        </configuration>
+      </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>

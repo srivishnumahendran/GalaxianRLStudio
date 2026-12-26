@@ -1,0 +1,9 @@
+{
+  "name": "galaxian-rl-studio-browser-tests",
+  "private": true,
+  "description": "Real-browser journeys (Playwright) against a running server: node journeys.mjs <base-url>",
+  "type": "module",
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

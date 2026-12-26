@@ -1,0 +1,9 @@
+# Test reverse proxy: the app under /galaxian/ behind Caddy, as on a shared host.
+:80 {
+	handle /galaxian* {
+		reverse_proxy app:8080
+	}
+	handle {
+		respond "other site content" 200
+	}
+}

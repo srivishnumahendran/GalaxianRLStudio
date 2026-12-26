@@ -30,6 +30,7 @@ import java.util.concurrent.Future;
  *           --frame-skip K --max-frames F --out results.jsonl [--threads T]
  * replay-check --in results.jsonl [--frame-skip K --max-frames F]
  *           re-simulates every record's "seed" + "actions" and checks score/frames/lives_lost match
+ * policy-check --model policy.json --vectors vectors.jsonl     Java forward pass vs PyTorch logits
  * bench     [--frames N]                                     raw simulation throughput
  * </pre>
  */
@@ -54,6 +55,15 @@ public final class Cli {
                 System.exit(replayCheck(req(opt, "in"), intOpt(opt, "frame-skip", GalaxianEnv.DEFAULT_FRAME_SKIP),
                         intOpt(opt, "max-frames", 18000)) ? 0 : 1);
                 break;
+            case "policy-check": {
+                galaxian.policy.PolicyCheck pc = galaxian.policy.PolicyCheck.run(
+                        MlpPolicy.load(Paths.get(req(opt, "model"))), Paths.get(req(opt, "vectors")));
+                System.out.println("policy-check: " + pc);
+                if (!pc.passed(1e-4)) {
+                    System.exit(1);
+                }
+                break;
+            }
             case "bench":
                 bench(intOpt(opt, "frames", 2_000_000));
                 break;

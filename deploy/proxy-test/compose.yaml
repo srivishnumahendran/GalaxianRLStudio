@@ -1,0 +1,18 @@
+# Verifies the /galaxian/ prefix, redirects and WebSockets through a reverse proxy.
+#   docker compose -f compose.yaml -f deploy/proxy-test/compose.yaml up -d
+# Proxy on http://127.0.0.1:8094/galaxian/ (the app port is not published).
+services:
+  app:
+    environment:
+      GRS_TRUST_PROXY: "true"
+    ports: !reset []
+  proxy:
+    image: caddy:2.10-alpine
+    depends_on: [app]
+    ports:
+      - "127.0.0.1:8094:80"
+    volumes:
+      - ./deploy/proxy-test/Caddyfile:/etc/caddy/Caddyfile:ro
+    read_only: true
+    tmpfs: [/data, /config]
+    mem_limit: 64m

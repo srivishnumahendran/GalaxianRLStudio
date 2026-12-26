@@ -60,10 +60,19 @@ public final class MlpPolicy implements Policy {
     }
 
     public static MlpPolicy load(Path file) throws IOException {
-        String text = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
-        MiniJson.Obj root = MiniJson.parse(text).asObj();
+        return parse(new String(Files.readAllBytes(file), StandardCharsets.UTF_8), file.toString());
+    }
+
+    /** Parses an exported policy document; {@code source} is only used in error messages. */
+    public static MlpPolicy parse(String text, String source) throws IOException {
+        MiniJson.Obj root;
+        try {
+            root = MiniJson.parse(text).asObj();
+        } catch (IllegalArgumentException e) {
+            throw new IOException("invalid policy JSON in " + source + ": " + e.getMessage());
+        }
         if (!"galaxian-mlp-v1".equals(root.str("format"))) {
-            throw new IOException("unsupported policy format in " + file);
+            throw new IOException("unsupported policy format in " + source);
         }
         if (!"tanh".equals(root.str("activation"))) {
             throw new IOException("unsupported activation " + root.str("activation"));
@@ -78,6 +87,21 @@ public final class MlpPolicy implements Policy {
             b.add(l.floats("b"));
         }
         return new MlpPolicy(root.str("id"), root.str("label"), root.str("checkpoint"), w, b, shapes);
+    }
+
+    /** A new instance sharing the (immutable) weights, with its own scratch state. */
+    public MlpPolicy copy() {
+        return new MlpPolicy(this);
+    }
+
+    private MlpPolicy(MlpPolicy o) {
+        this.id = o.id;
+        this.label = o.label;
+        this.checkpoint = o.checkpoint;
+        this.weights = o.weights;
+        this.biases = o.biases;
+        this.inSizes = o.inSizes;
+        this.outSizes = o.outSizes;
     }
 
     @Override public String id() { return id; }
