@@ -5,7 +5,8 @@ container: compose.yaml defaults: mem_limit 384m, cpus 1.0, read-only, cap_drop 
 load generator: tools/bench/load.py (Python asyncio websockets) on the SAME Mac, connecting to 127.0.0.1:8093
 CONTENTION: another project's containers were running (incidentatlas-dev postgres/redis since 18:00, ollama since 18:39 local;
   ollama was observed at ~605% CPU / 3.5 GiB right after the runs). The PPO training run had finished (18:35) before these runs.
-  Latency/CPU figures are therefore contended upper bounds; an uncontended re-measurement is pending.
+  Ollama's load DURING the runs was not sampled. Latency/CPU figures are contended observations under these
+  conditions, not established upper or lower bounds; an uncontended re-measurement is pending.
 memory: docker stats MemUsage (excludes page cache) sampled 1/s; cgroup memory.peak = whole-container peak incl. page cache
 cpu: docker stats CPUPerc, 100% = one core
 

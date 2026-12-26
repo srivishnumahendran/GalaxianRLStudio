@@ -38,8 +38,11 @@ The app's cost grows with concurrent connections, not with page views: each sess
 **Uncertainty:**
 
 * **Contention:** another project's containers were running during the load tests, including an
-  ollama container observed at about 600% CPU. CPU and latency figures are upper bounds. An
-  uncontended re-measurement is pending.
+  ollama container (started 18:39 local, before the runs). Ollama was observed at about 605% CPU
+  and 3.5 GiB just after the runs; its load during the runs was not sampled. The CPU and latency
+  figures are therefore **contended observations** under these conditions. They are not established
+  upper or lower bounds, because the size of the contention's effect is unknown. An uncontended
+  re-measurement is pending.
 * **Same-machine load generator:** the Python load generator ran on the same Mac, which adds to the
   contention.
 * **Cloud CPUs differ:** the app is single-thread-bound on its tick thread, so per-core speed matters.
@@ -71,4 +74,6 @@ pickled objects, so load them only on a trusted machine.
 The values above are in `resource-register.d/GalaxianRLStudio.csv`, in the owner's common projects
 directory. That file lives outside the repository, follows the 29-column schema, and has separate rows for the
 public app and for offline training. It has **not** been merged into `PROJECT_RESOURCE_REGISTER.csv`:
-that aggregate is edited by a different session, and the merge is left for consolidation.
+that aggregate is edited by a different session. The contribution is **final as of 2026-12-26**
+(local milestone closed) and ready for consolidation. The CPU and latency values in it carry the
+same contended-observation caveat as above.
