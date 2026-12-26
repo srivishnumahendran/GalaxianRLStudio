@@ -77,7 +77,7 @@ class ValidationCallback(BaseCallback):
         if self.num_timesteps >= self.next_eval:
             self.next_eval += self.interval
             self.validate()
-        if time.time() > self.deadline:
+        if time.monotonic() > self.deadline:
             print("wall-clock limit reached; stopping (checkpoint saved)", flush=True)
             self.validate()
             return False
@@ -87,7 +87,8 @@ class ValidationCallback(BaseCallback):
         step = self.num_timesteps
         ckpt = self.run / "checkpoints" / f"step_{step}.zip"
         self.model.save(ckpt)
-        self.csv_file.flush()
+        if self.csv_file and not self.csv_file.closed:
+            self.csv_file.flush()
         policy = self.model.policy
 
         def act(obs):
@@ -134,6 +135,8 @@ def main() -> None:
     ap.add_argument("--eval-interval", type=int, help="override the validation interval (smoke tests only)")
     ap.add_argument("--hours", type=float, help="override the wall-clock limit")
     ap.add_argument("--threads", type=int, default=4, help="torch CPU threads")
+    ap.add_argument("--select-only", action="store_true",
+                    help="apply the frozen selection rule to validation.jsonl and write selected.json; no training")
     args = ap.parse_args()
 
     proto = load_protocol()
@@ -157,6 +160,10 @@ def main() -> None:
     cfg_path = run / "config.json"
     if not cfg_path.exists():
         cfg_path.write_text(json.dumps(config, indent=2))
+
+    if args.select_only:
+        write_selection(run, proto, None, None, None)
+        return
 
     hp = tr["hyperparameters"]
     # Training seeds: sequential from the protocol base. On resume, continue after the last used seed
@@ -184,25 +191,34 @@ def main() -> None:
             policy_kwargs={"net_arch": {"pi": hp["net_arch"], "vf": hp["net_arch"]}, "activation_fn": torch.nn.Tanh},
         )
     remaining = budget - model.num_timesteps
-    deadline = time.time() + hours * 3600
+    # Amendment 1 (evaluation/AMENDMENTS.md): the limit is awake time. time.monotonic() does not advance
+    # while macOS sleeps, unlike time.time(), which let a 2h46m system sleep consume the first session.
+    deadline = time.monotonic() + hours * 3600
     cb = ValidationCallback(run, proto, interval, deadline)
     t0 = time.time()
     start_steps = model.num_timesteps
     if remaining > 0:
         model.learn(total_timesteps=remaining, callback=cb, reset_num_timesteps=False, progress_bar=False)
     elapsed = time.time() - t0
-    if model.num_timesteps % interval != 0 or not (run / "checkpoints" / f"step_{model.num_timesteps}.zip").exists():
+    # The callback validates at every interval and when it stops on the time limit; only validate here
+    # if the final step has no checkpoint yet (e.g. the budget ended between intervals).
+    if not (run / "checkpoints" / f"step_{model.num_timesteps}.zip").exists():
+        cb.csv_file = None
         cb.validate()
     env.close()
+    write_selection(run, proto, model.num_timesteps, start_steps, elapsed)
 
+
+def write_selection(run: Path, proto: dict, final_steps, start_steps, elapsed) -> None:
     rows = [json.loads(l) for l in open(run / "validation.jsonl")]
     best = max(rows, key=selection_key)
     sel = {"rule": proto["checkpoint_selection"]["rule"], "selected": best, "candidates": len(rows),
-           "final_timesteps": model.num_timesteps,
-           "throughput_agent_steps_per_s": round((model.num_timesteps - start_steps) / max(elapsed, 1e-9), 1),
-           "session_seconds": round(elapsed, 1)}
+           "final_timesteps": final_steps if final_steps is not None else max(r["timesteps"] for r in rows)}
+    if elapsed is not None:
+        sel["throughput_agent_steps_per_s"] = round((final_steps - start_steps) / max(elapsed, 1e-9), 1)
+        sel["session_seconds"] = round(elapsed, 1)
     (run / "selected.json").write_text(json.dumps(sel, indent=2))
-    print(json.dumps({k: sel[k] for k in ("final_timesteps", "throughput_agent_steps_per_s", "session_seconds")}))
+    print(json.dumps({k: v for k, v in sel.items() if k != "selected"}))
     print(f"selected {best['checkpoint']} (mean validation score {best['mean_score']:.0f})")
 
 
