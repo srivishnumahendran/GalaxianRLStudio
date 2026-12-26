@@ -1,76 +1,81 @@
-# G52GRP Team 38 - Galaxian
+# Galaxian RL Studio
 
-This is the repository of Team 38 of the G52GRP second year group project at the University of Nottingham working on Professor Graham Hutton's project - remaking the Galaxian arcade game.
-The team consists of six members; in alphabetical order:
-- Sri Mahendran - psysvm
-- Mohammed Bait Othman - psymab
-- Kamil Skora - psyks8
-- Louis Tsang - psylt2
-- Shuchi Zhang - scysz2
-- Xuanhao Zhang - scyxz1
+Play a Galaxian-style arcade game in the browser, watch baseline and reinforcement-learning agents
+play it, and compare their recorded results honestly.
 
-## Getting Started
+It is built on the Java/Slick2D game written by **Team 38** for the University of Nottingham's
+G52GRP group project. The original game is kept unchanged: see [docs/ORIGINAL_GAME.md](docs/ORIGINAL_GAME.md)
+and [docs/ORIGINAL_README.md](docs/ORIGINAL_README.md).
 
-Follow these instructions to get the game running on your machine.
+| | |
+|---|---|
+| **Play** | Keyboard or touch controls, pause, resume and restart, sound (off until you turn it on), a summary card after each run, and your best score kept in your browser. |
+| **Watch** | Run a **new episode** with the trained PPO policy, the scripted baseline, random actions or the do-nothing reference, on any seed and at 0.5–8× speed. Or open a **saved replay** of a held-out episode. An optional overlay shows the policy's action probabilities and nearby threats. |
+| **Compare** | Held-out results for 200 seeds: score distributions, survival, game events, paired differences, the training curve, and plain definitions of the observation, actions and reward. Limitations are stated plainly. |
 
-### Prerequisites
+![Watch view](docs/evidence/screenshots/desktop-watch-ppo.png)
 
-- Java SDK 10 or higher. [10 can be found here](https://www.oracle.com/java/technologies/java-archive-javase10-downloads.html).
-- An IDE for Java ([Eclipse](https://www.eclipse.org/)/[IntelliJ](https://www.jetbrains.com/idea/) preferred)
-- [LWJGL 2.9.3](http://legacy.lwjgl.org/download.php.html) (for Mac users)
+## Result in one paragraph
 
-Follow instructions given by installers of the above software, then proceed.
+On 200 held-out seeds, PPO averaged **8,866** points, against **13,929** for the hand-written scripted
+baseline, **2,921** for random actions and **0** for doing nothing. **PPO clearly beats random play
+but does not beat the scripted baseline.** It scores higher than the scripted baseline on only 8 of
+200 seeds, mostly because it collides with diving enemies. Training ran for 30M steps (the full
+budget) on a laptop CPU under a protocol frozen before training, with one documented amendment.
+Details: [docs/RESULTS.md](docs/RESULTS.md).
 
-### Eclipse Startup Guide
+## Run it
 
-Follow these instructions if you decide to use the Eclipse IDE to get the project running.
+```bash
+docker compose up -d --build          # http://127.0.0.1:8093/galaxian/
+```
 
-1. Clone the project
-2. In Eclipse navigate to the top left then:
-    - Click File > Open Projects From File System
-    - Click Directory in the dialog box
-    - Navigate to the directory where you cloned the project
-    - Select team38_project
-    - Ensure only the team38_project box is ticked
-3. Right click the project in the Package Explorer
-4. Go to Build Path > Configure Build Path
-    - Go to the Source tab, and remove the team38_project/src folder
-    - Once done, add that same folder again using Add Folder and clicking on the src folder
-    - Add the resources folder as a folder too
-    - After this, click Apply and Close, the src folder should be organised properly now
-    - Return to the Configure Build Path screen and go to the Libraries tab
-    - Click Add Library > User Library > User Libraries > New
-    - Name the library Slick2D/Slick > Ok
-    - Select the library and click Add JARs
-        - Navigate to slick2D/lib
-        - Select the JARs lwjgl, lwjgl_util, slick.jar, jinput.jar, jogg-0.0.7, and jorbis-0.0.15
-        - Click ok
-    - Tick the Slick2D box and hit Finish
-    - Ensure the library is in the Classpath
-    - Click the library dropdown
-        - Click Native library location > Edit > Workspace
-        - Select slick2D > Ok
-5. The project should now run from the Main.java class
+Without Docker (JDK 17+; the project is built and tested with JDK 21):
 
-### IntelliJ Startup Guide
+```bash
+./mvnw -pl server -am package
+GRS_PORT=8093 java -jar server/target/galaxian-server.jar     # http://127.0.0.1:8093/galaxian/
+```
 
-Follow these instructions if you decide to use the IntelliJ IDE to get the project running.
+## How it works
 
-1. Clone the project
-2. Import the project as existing projects and use JDK 11
-3. In Intellij navigate to the top right then:
-    - Click Project Structure
-    - Click Modules on the left
-    - Set resources folder to resources
-    - Click OK to save the change
-4. Click Libraries on the left of Project Structure
-    - Add native library locations for lwjgl 2.9.3
-        - Navigate to lwjgl-2.9.3/native/windows(mac)
-        - Select the entire folder
-        - Click add and save the change
-	- Other libraries are added automatically when importing
-4. Edit run configuration
-    - Click Edit Run Configuration on the top
-	- CHoose galaxian.main.Main as the main class
-    - Click OK to save the change
-5. The project should now run from the Main.java class
+A single headless Java simulation (`engine/`) runs the game. It is a frame-exact port of the original
+rules, checked against the original source by `tools/fidelity/run.sh`. The server (`server/`) runs one
+simulation per browser connection and streams frames over a WebSocket. The browser (`web/`, plain
+JavaScript) only draws them with the original sprites and sends inputs. Training (`rl/`, Python and
+Stable-Baselines3) uses the same Java simulation through a batched pipe. The trained network is
+exported to JSON and runs in plain Java, so the web app needs no Python.
+
+## Documentation
+
+| Topic | |
+|---|---|
+| Architecture and limits | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Simulation, rule changes, environment contract | [docs/SIMULATION.md](docs/SIMULATION.md) |
+| Evaluation protocol (frozen) and amendment | [evaluation/PROTOCOL.md](evaluation/PROTOCOL.md), [evaluation/AMENDMENTS.md](evaluation/AMENDMENTS.md) |
+| Reproducing training and evaluation | [docs/TRAINING_AND_EVALUATION.md](docs/TRAINING_AND_EVALUATION.md) |
+| Results, behaviour analysis, limitations | [docs/RESULTS.md](docs/RESULTS.md) |
+| Release files and hashes | [release/README.md](release/README.md), [release/MODEL_CARD.md](release/MODEL_CARD.md) |
+| Docker, deployment, upgrade and rollback | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
+| Resource requirements | [docs/RESOURCE_REQUIREMENTS.md](docs/RESOURCE_REQUIREMENTS.md) |
+| Attribution, provenance, open permission questions | [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md) |
+| Tools and services used | [docs/TOOLS_AND_SERVICES.md](docs/TOOLS_AND_SERVICES.md) |
+| The original desktop game | [docs/ORIGINAL_GAME.md](docs/ORIGINAL_GAME.md) |
+
+## Tests
+
+* `./mvnw verify` runs the engine and server tests: determinism, controls, collisions, scoring, the
+  shooting limit, termination, reset isolation, observation validity, policy parity, the session
+  protocol and limits.
+* `tools/fidelity/run.sh` compares the original game with the port.
+* `tests/browser/journeys.mjs` drives desktop and mobile journeys in Chromium against a running server.
+
+CI runs all of these, plus a Linux container smoke test.
+
+## Credits and licence
+
+The original game, art and sound are by Team 38: Sri Mahendran, Mohammed Bait Othman, Kamil Skora,
+Louis Tsang, Shuchi Zhang and Xuanhao Zhang. The project uses Slick2D and LWJGL. "Galaxian" is a Namco
+arcade game; this is a non-commercial study project with no affiliation. **No licence has been chosen.**
+The repository is private. See [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md) for the questions to settle
+before any public release.

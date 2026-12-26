@@ -1,0 +1,23 @@
+# Browser journeys, 2026-12-26 19:04 AEDT, commit 794101f+working tree
+# Chromium 1260 (Playwright 1.66.1) on macOS; desktop 1280x900 and Pixel 7 emulation (touch)
+# Server: shaded jar on JDK 21, GRS_MAX_AGENT_RUNS=1 (for the busy check), direct (no proxy)
+PASS http: prefix redirect, static assets, downloads, API (redirect 301, 10 resources) [412 ms]
+PASS desktop: start screen and play with keyboard (score 100) [4677 ms]
+PASS desktop: pause, resume, restart [174 ms]
+PASS desktop: sound off by default, toggles on and off [553 ms]
+PASS desktop: watch new episode (scripted) (NEW EPISODE, running now · Scripted baseline (not trained) · seed 12345) [1703 ms]
+PASS desktop: watch new episode (random) (NEW EPISODE, running now · Random baseline (not trained) · seed 12345) [1683 ms]
+PASS desktop: watch new episode (noop) (NEW EPISODE, running now · Do-nothing reference (not trained) · seed 12345) [1667 ms]
+PASS desktop: watch new episode (ppo) (NEW EPISODE, running now · PPO (trained) (trained RL) · seed 12345) [1765 ms]
+PASS desktop: a trained-policy episode runs to completion and matches the batch evaluator (seed 900000 score 4100) [16078 ms]
+PASS desktop: saved replay with pause and speed [33964 ms]
+PASS desktop: invalid seed is rejected in the page [111 ms]
+PASS desktop: compare view renders results and charts (4 policies, 800 episode dots) [418 ms]
+PASS desktop: no page errors [0 ms]
+PASS disconnect: closing the page frees the server session (sessions 1 -> 0) [278 ms]
+PASS mobile: touch controls play the game (ship x 400 -> 493, shot fired by tap) [865 ms]
+PASS mobile: watch and compare are usable [2461 ms]
+PASS mobile: no page errors [0 ms]
+PASS busy: second agent run is refused with a clear message (GRS_MAX_AGENT_RUNS=1) (Busy: all 1 agent run slots are in use; try again shortly) [1627 ms]
+
+18/18 checks passed

@@ -53,8 +53,12 @@ await check('http: prefix redirect, static assets, downloads, API', async () => 
   }
   const csp = (await fetch(BASE)).headers.get('content-security-policy');
   assert(csp && csp.includes("script-src 'self'"), 'CSP header missing');
-  const missing = await fetch(new URL('assets/../../etc/passwd', BASE));
-  assert(missing.status === 404 || missing.status === 400, 'traversal should not succeed');
+  // Encoded dot segments survive client-side URL normalisation and reach the server.
+  for (const t of ['assets/%2e%2e/%2e%2e/%2e%2e/%2e%2e/etc/passwd', 'assets/..%2f..%2f..%2fetc%2fpasswd', '%2e%2e/data/policy.json']) {
+    const r = await fetch(BASE + t);
+    const body = await r.text();
+    assert(!body.includes('root:') && !body.includes('"layers"'), 'path traversal leaked a file: ' + t);
+  }
   return 'redirect 301, 10 resources';
 });
 

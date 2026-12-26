@@ -1,0 +1,147 @@
+{
+ "seeds": "2000-2019 (development)",
+ "episodes": 20,
+ "identical": 20,
+ "rows": [
+  {
+   "seed": 2000,
+   "pytorch_score": 7270,
+   "java_score": 7270,
+   "identical_actions": true,
+   "decisions": 2907
+  },
+  {
+   "seed": 2001,
+   "pytorch_score": 3200,
+   "java_score": 3200,
+   "identical_actions": true,
+   "decisions": 1644
+  },
+  {
+   "seed": 2002,
+   "pytorch_score": 7010,
+   "java_score": 7010,
+   "identical_actions": true,
+   "decisions": 3017
+  },
+  {
+   "seed": 2003,
+   "pytorch_score": 7850,
+   "java_score": 7850,
+   "identical_actions": true,
+   "decisions": 3567
+  },
+  {
+   "seed": 2004,
+   "pytorch_score": 7180,
+   "java_score": 7180,
+   "identical_actions": true,
+   "decisions": 2799
+  },
+  {
+   "seed": 2005,
+   "pytorch_score": 7760,
+   "java_score": 7760,
+   "identical_actions": true,
+   "decisions": 2905
+  },
+  {
+   "seed": 2006,
+   "pytorch_score": 8210,
+   "java_score": 8210,
+   "identical_actions": true,
+   "decisions": 4417
+  },
+  {
+   "seed": 2007,
+   "pytorch_score": 8100,
+   "java_score": 8100,
+   "identical_actions": true,
+   "decisions": 4500
+  },
+  {
+   "seed": 2008,
+   "pytorch_score": 5960,
+   "java_score": 5960,
+   "identical_actions": true,
+   "decisions": 2268
+  },
+  {
+   "seed": 2009,
+   "pytorch_score": 8290,
+   "java_score": 8290,
+   "identical_actions": true,
+   "decisions": 3884
+  },
+  {
+   "seed": 2010,
+   "pytorch_score": 7780,
+   "java_score": 7780,
+   "identical_actions": true,
+   "decisions": 3403
+  },
+  {
+   "seed": 2011,
+   "pytorch_score": 7200,
+   "java_score": 7200,
+   "identical_actions": true,
+   "decisions": 2770
+  },
+  {
+   "seed": 2012,
+   "pytorch_score": 11000,
+   "java_score": 11000,
+   "identical_actions": true,
+   "decisions": 4500
+  },
+  {
+   "seed": 2013,
+   "pytorch_score": 6640,
+   "java_score": 6640,
+   "identical_actions": true,
+   "decisions": 2777
+  },
+  {
+   "seed": 2014,
+   "pytorch_score": 12040,
+   "java_score": 12040,
+   "identical_actions": true,
+   "decisions": 4500
+  },
+  {
+   "seed": 2015,
+   "pytorch_score": 8420,
+   "java_score": 8420,
+   "identical_actions": true,
+   "decisions": 3701
+  },
+  {
+   "seed": 2016,
+   "pytorch_score": 6550,
+   "java_score": 6550,
+   "identical_actions": true,
+   "decisions": 2895
+  },
+  {
+   "seed": 2017,
+   "pytorch_score": 8390,
+   "java_score": 8390,
+   "identical_actions": true,
+   "decisions": 4500
+  },
+  {
+   "seed": 2018,
+   "pytorch_score": 10430,
+   "java_score": 10430,
+   "identical_actions": true,
+   "decisions": 3862
+  },
+  {
+   "seed": 2019,
+   "pytorch_score": 7130,
+   "java_score": 7130,
+   "identical_actions": true,
+   "decisions": 2689
+  }
+ ]
+}

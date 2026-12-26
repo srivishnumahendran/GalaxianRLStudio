@@ -1,0 +1,25 @@
+{
+  "rule": "highest mean game score over the 20 validation seeds, greedy (argmax) actions; ties: fewer mean lives lost, then earlier checkpoint",
+  "selected": {
+    "timesteps": 4940912,
+    "checkpoint": "checkpoints/step_4940912.zip",
+    "mean_score": 6889.5,
+    "median_score": 7410.0,
+    "mean_frames": 16346.9,
+    "mean_lives_lost": 1.7,
+    "mean_kills": 118.65,
+    "idle_fraction": 0.1450614437256687,
+    "action_hist": [
+      11363,
+      19550,
+      9531,
+      29658,
+      745,
+      10889
+    ],
+    "wall_time": 1797929794.537508,
+    "validation_seconds": 6.06
+  },
+  "candidates": 10,
+  "final_timesteps": 4940912
+}

@@ -1,0 +1,22 @@
+# Browser journeys through a reverse proxy, 2026-12-26 19:06 AEDT
+# Linux container galaxian-rl-studio:0.1.0 (image 82ed6901a298, built from 794101f) behind caddy:2.10-alpine at /galaxian/, GRS_TRUST_PROXY=true
+# Docker Desktop 29.10.1 on macOS (LinuxKit VM, linux/amd64); Chromium 1260 via Playwright 1.66.1
+PASS http: prefix redirect, static assets, downloads, API (redirect 301, 10 resources) [423 ms]
+PASS desktop: start screen and play with keyboard (score 180) [4588 ms]
+PASS desktop: pause, resume, restart [169 ms]
+PASS desktop: sound off by default, toggles on and off [621 ms]
+PASS desktop: watch new episode (scripted) (NEW EPISODE, running now · Scripted baseline (not trained) · seed 12345) [1687 ms]
+PASS desktop: watch new episode (random) (NEW EPISODE, running now · Random baseline (not trained) · seed 12345) [1683 ms]
+PASS desktop: watch new episode (noop) (NEW EPISODE, running now · Do-nothing reference (not trained) · seed 12345) [1648 ms]
+PASS desktop: watch new episode (ppo) (NEW EPISODE, running now · PPO (trained) (trained RL) · seed 12345) [1769 ms]
+PASS desktop: a trained-policy episode runs to completion and matches the batch evaluator (seed 900000 score 4100) [16128 ms]
+PASS desktop: saved replay with pause and speed [33512 ms]
+PASS desktop: invalid seed is rejected in the page [97 ms]
+PASS desktop: compare view renders results and charts (4 policies, 800 episode dots) [410 ms]
+PASS desktop: no page errors [0 ms]
+PASS disconnect: closing the page frees the server session (sessions 1 -> 0) [298 ms]
+PASS mobile: touch controls play the game (ship x 400 -> 490, shot fired by tap) [899 ms]
+PASS mobile: watch and compare are usable [2366 ms]
+PASS mobile: no page errors [0 ms]
+
+17/17 checks passed

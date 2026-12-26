@@ -1,0 +1,28 @@
+# Galaxian RL Studio resource measurements, 2026-12-26 (Mac Docker, NOT a cloud server)
+image: galaxian-rl-studio:0.1.0 (82ed6901a298), 316 MB uncompressed, built from commit 794101f
+host: MacBook Pro i9-8950HK (6C/12T), Docker Desktop 29.10.1, LinuxKit VM 12 vCPU / 7.75 GiB, linux/amd64
+container: compose.yaml defaults: mem_limit 384m, cpus 1.0, read-only, cap_drop ALL; GRS_MAX_SESSIONS(_PER_ADDRESS)=32 for the load test
+load generator: tools/bench/load.py (Python asyncio websockets) on the SAME Mac, connecting to 127.0.0.1:8093
+CONTENTION: another project's containers were running (incidentatlas-dev postgres/redis since 18:00, ollama since 18:39 local;
+  ollama was observed at ~605% CPU / 3.5 GiB right after the runs). The PPO training run had finished (18:35) before these runs.
+  Latency/CPU figures are therefore contended upper bounds; an uncontended re-measurement is pending.
+memory: docker stats MemUsage (excludes page cache) sampled 1/s; cgroup memory.peak = whole-container peak incl. page cache
+cpu: docker stats CPUPerc, 100% = one core
+
+idle (60 s after start, no sessions): 142.2 MiB (cgroup memory.current 153 MB), CPU 1.2%; start-up peak (incl. replay verification) 160.5 MB
+
+== load16
+{"players": 12, "agents": 4, "seconds": 45.0, "input_to_frame_ms": {"n": 2033, "p50": 16.1, "p95": 58.9, "p99": 81.3, "max": 244.7}, "player_fps_mean": 59.6, "agent_fps_mean": 59.6, "errors": [], "error_count": 0}
+docker-stats peak_mem=176.0 MiB  peak_cpu=95.7%  mean_cpu=31.9% (40 samples)
+
+== load16x8
+{"players": 12, "agents": 4, "agent_speed": 8.0, "seconds": 45.0, "input_to_frame_ms": {"n": 2080, "p50": 16.3, "p95": 18.4, "p99": 46.5, "max": 276.4}, "player_fps_mean": 59.9, "agent_fps_mean": 59.8, "errors": [], "error_count": 0}
+docker-stats peak_mem=94.8 MiB  peak_cpu=77.5%  mean_cpu=20.7% (40 samples)
+
+== load32
+{"players": 28, "agents": 4, "agent_speed": 8.0, "seconds": 45.0, "input_to_frame_ms": {"n": 4844, "p50": 16.0, "p95": 20.2, "p99": 60.2, "max": 252.1}, "player_fps_mean": 60.0, "agent_fps_mean": 60.0, "errors": [], "error_count": 0}
+docker-stats peak_mem=108.9 MiB  peak_cpu=80.2%  mean_cpu=33.2% (40 samples)
+
+server /api/stats after the three runs: ticks=21586 tickMeanMicros=2698 tickMaxMicros=398196 framesDropped=0 sessionsOpened=64 sessionsRejected=0
+cgroup memory.peak over all runs: 197,816,320 bytes (188.7 MiB)
+(tickMax 398 ms was already reached by the end of the first run, most likely JIT warm-up or GC; it did not grow later; the mean tick for 16-32 sessions was 2.2-2.7 ms of the 16.7 ms budget)
